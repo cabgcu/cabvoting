@@ -14,7 +14,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
@@ -834,7 +833,8 @@
                     <div>
                         <div style="font-weight:600; color:var(--danger-text); margin-bottom:4px;">Clear the list</div>
                         <div style="color:var(--text-muted); font-size:13px;">Removes every ID. Forms that check the list won't accept anyone until you upload again.</div>
-                    </div>
+              
+      </div>
                     <button class="btn-ghost" style="color:var(--danger-text); border-color:var(--danger-border);" onclick="clearRoster()">Clear all IDs</button>
                 </div>
             </div>
@@ -846,10 +846,51 @@
 </div>
 
 <script>
-    // Same Supabase project as VIP Check In (cabgcu/checkin)
-    const SUPABASE_URL = 'https://raraxpjsftqxhwkpwpab.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_p4FqN3nJTT5GFNU_xqZtYg_7fPtkKhS';
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // PocketBase gateway (db.cabgcu.com) - same interface the pages used before
+    const _supabase = (function () {
+        async function gw(action, args) {
+            try {
+                const r = await fetch('https://db.cabgcu.com/api/vote/gateway', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, args: args || {} })
+                });
+                if (!r.ok) {
+                    let m = '';
+                    try { m = (await r.json()).error || ''; } catch (e) {}
+                    return { data: null, error: { message: m || ('HTTP ' + r.status) } };
+                }
+                return { data: await r.json(), error: null };
+            } catch (e) {
+                return { data: null, error: { message: String(e && e.message || e) } };
+            }
+        }
+        return {
+            rpc: (name, args) => gw(name, args),
+            from: () => ({ select: () => gw('events_list', {}) }),
+            storage: { from: () => ({
+                upload: async (path, file) => {
+                    const tok = sessionStorage.getItem('cab_voting_token') || localStorage.getItem('cab_voting_token');
+                    const u = await gw('upload_url', { p_token: tok, path });
+                    if (u.error) return { error: u.error };
+                    const b64 = await new Promise((res, rej) => {
+                        const fr = new FileReader();
+                        fr.onload = () => res(String(fr.result).split(',')[1]);
+                        fr.onerror = rej;
+                        fr.readAsDataURL(file);
+                    });
+                    const r = await fetch(u.data.uploadUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token: u.data.uploadToken, base64: b64 })
+                    });
+                    if (!r.ok) return { error: { message: 'upload failed' } };
+                    return { error: null };
+                },
+                getPublicUrl: (path) => ({ data: { publicUrl: 'https://db.cabgcu.com/vip-banners/' + path } })
+            }) }
+        };
+    })();
 
     const TOKEN_KEY = 'cab_voting_token';
     const ACTIVE_FORM_KEY = 'cab_voting_active_form';
@@ -951,8 +992,8 @@
         const { data, error } = await _supabase.rpc('voting_admin_login', { pass: input.value, remember });
         btn.disabled = false;
         if (error) {
-            console.error("⚠️ Could not log in. Run supabase-voting.sql in the Supabase SQL Editor.", error);
-            showToast("⚠️ Couldn't check the password — has supabase-voting.sql been run?");
+            console.error("⚠️ Could not log in.", error);
+            showToast("⚠️ Couldn't check the password — the voting server may be down.");
             return;
         }
         if (!data) {
@@ -1314,7 +1355,7 @@
             renderPublicCard();
             showToast(toggle ? (pub ? 'Results published' : 'Results hidden') : 'Saved');
         } catch (e) {
-            showToast('Could not save — run the latest supabase-voting.sql in Supabase');
+            showToast('Could not save — the voting server may be down');
             renderPublicCard();
         }
     }
@@ -1714,7 +1755,7 @@
         setLoading(false);
         if (error) {
             console.error('Banner upload failed:', error);
-            alert("Couldn't upload the banner. Make sure the public 'banners' storage bucket exists (it's set up by the check-in's supabase-setup.sql), or paste an image URL instead.");
+            alert("Couldn't upload the banner. You can paste an image URL instead.");
             return;
         }
         document.getElementById(`fc-${id}-banner_url`).value = _supabase.storage.from('banners').getPublicUrl(path).data.publicUrl;
@@ -1768,7 +1809,8 @@
         if (forms.some(f => f.slug === slug)) { showToast('Another form already uses that link'); return; }
         const src = forms.find(f => f.id === document.getElementById('nfCopy').value);
         const candidates = src
-            ? (src.candidates || []).map(c => ({ ...c }))
+            ? (src.candidates || []).map(c => ({ ...c })
+)
             : document.getElementById('nfCandidates').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
                 .map(n => ({ id: newCandidateId(), name: n.slice(0, 80), subtitle: '', image_url: '' }));
         const group = document.getElementById('nfGroup').value.trim();

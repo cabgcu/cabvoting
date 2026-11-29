@@ -74,8 +74,7 @@ h1 { margin: 0; color: var(--head); font-size: 24px; font-weight: 600; line-heig
   <div class="foot">© Canyon Activities Board</div>
 </main>
 <script>
-var API = 'https://raraxpjsftqxhwkpwpab.supabase.co/rest/v1/rpc/';
-var KEY = 'sb_publishable_p4FqN3nJTT5GFNU_xqZtYg_7fPtkKhS';
+var GW = 'https://db.cabgcu.com/api/vote/gateway';
 var Q = new URLSearchParams(location.search);
 var SLUG = (Q.get('f') || '').trim().toLowerCase();
 // Staff preview from the admin: results.html?f=<slug>&preview=<form id>, using the admin login on this browser
@@ -101,10 +100,10 @@ function state(icon, title, msg) {
 }
 
 function call(fn, body) {
-  return fetch(API + fn, {
+  return fetch(GW, {
     method: 'POST',
-    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: fn, args: body })
   }).then(function (r) { return r.ok ? r.json() : { failed: r.status }; }, function () { return { failed: 'net' }; });
 }
 
