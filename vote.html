@@ -3,21 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#020106">
 <title>CAB Voting</title>
 <!-- Built for a packed arena: one small file, nothing else to download, two calls per voter.
      Uses Inter if the phone has it, otherwise the system font — no font download. -->
 <style>
 :root {
-  --bg:#09090b; --card:#18181b; --line:rgba(39,39,42,.8); --line-hi:#3f3f46; --chip:rgba(39,39,42,.6);
-  --text:#d4d4d8; --head:#f4f4f5; --sub:#a1a1aa; --muted:#71717a; --faint:#52525b;
+  --bg:#020106; --card:#16161c; --line:#2a2a35; --line-hi:#3f3f50; --chip:#1c1c24;
+  --text:#e4e4e7; --head:#ffffff; --sub:#9ca3af; --muted:#6b7280; --faint:#52525b;
+  --accent:#7c4dff; --accent-btn:#6c3bf5; --accent-hi:#b69cff; --accent-bg:rgba(124,77,255,.14); --accent-line:rgba(124,77,255,.45); --accent-ring:rgba(124,77,255,.55);
   --ok:#34d399; --ok-bg:rgba(16,185,129,.1); --ok-line:rgba(16,185,129,.2); --ok-ring:rgba(16,185,129,.5);
   --bad:#fb7185; --warn:#fbbf24; --warn-dot:#f59e0b;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg); color-scheme: dark; }
-body { margin: 0; font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-::selection { background: rgba(16,185,129,.3); }
+body { margin: 0; font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+::selection { background: rgba(124,77,255,.35); }
 svg { display: block; }
 
 /* Offline banner — slides down from the top */
@@ -47,35 +48,36 @@ h1 { margin: 0; color: var(--head); font-size: 20px; font-weight: 600; line-heig
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .field label, .lbl { display: block; color: var(--sub); font-size: 13px; font-weight: 500; margin: 0 0 8px 4px; }
 .lbl { margin-top: 8px; }
-input { width: 100%; height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--head); font-family: inherit; font-size: 17px; font-weight: 500; outline: none; transition: border-color .2s, box-shadow .2s; }
+input { width: 100%; height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--chip); color: var(--head); font-family: inherit; font-size: 17px; font-weight: 500; outline: none; transition: border-color .2s, box-shadow .2s; }
 input:hover { border-color: var(--line-hi); }
-input:focus { border-color: var(--ok-line); box-shadow: 0 0 0 2px var(--ok-ring); }
+input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 2px var(--accent-ring); }
 input::placeholder { color: var(--faint); font-weight: 400; }
 
 /* Choices */
 .opt { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition: background-color .2s, border-color .2s; }
 .opt:hover { border-color: var(--line-hi); }
-.opt:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ok-ring); }
+.opt:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-ring); }
 .opt .n { width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: var(--chip); color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 13px; transition: background-color .2s, color .2s; }
 .opt img { width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px; object-fit: cover; background: var(--chip); }
 .opt .t { flex: 1; min-width: 0; color: var(--head); font-weight: 500; font-size: 15px; line-height: 1.3; }
 .opt .t small { display: block; margin-top: 4px; color: var(--sub); font-weight: 400; font-size: 13px; line-height: 1.35; }
 .opt .c { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--line-hi); color: transparent; display: flex; align-items: center; justify-content: center; transition: background-color .2s, border-color .2s, color .2s; }
-.opt.on { background: var(--ok-bg); border-color: var(--ok-line); }
-.opt.on .n { background: rgba(16,185,129,.15); color: var(--ok); }
-.opt.on .c { background: #10b981; border-color: #10b981; color: var(--bg); animation: pop .2s ease-out; }
+.opt.on { background: var(--accent-bg); border-color: var(--accent-line); }
+.opt.on .n { background: rgba(124,77,255,.22); color: var(--accent-hi); }
+.opt.on .c { background: var(--accent); border-color: var(--accent); color: #fff; animation: pop .2s ease-out; }
 
 /* Buttons */
-.btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--head); color: var(--bg); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: background-color .2s, color .2s, transform .1s; }
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--accent-btn); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: background-color .2s, color .2s, transform .1s; }
+.btn:hover:not(:disabled):not(.alt) { background: var(--accent); }
 .btn:active:not(:disabled) { transform: scale(.98); }
-.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ok-ring); }
-.btn:disabled { background: var(--card); color: var(--faint); cursor: default; }
-.btn.alt { background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: 500; margin-top: 20px; }
-.btn.alt:hover { border-color: var(--line-hi); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-ring); }
+.btn:disabled { background: var(--accent-btn); color: #fff; opacity: .4; cursor: default; }
+.btn.alt { background: transparent; border: 1px solid var(--line-hi); color: var(--text); font-weight: 500; margin-top: 20px; }
+.btn.alt:hover { background: #292935; }
 .err { color: var(--bad); font-size: 13px; font-weight: 500; text-align: center; min-height: 20px; }
 
 /* Status screens */
-.state { text-align: center; padding: 36px 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.state { text-align: center; padding: 36px 24px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; }
 .state .i { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; background: var(--chip); color: var(--text); display: flex; align-items: center; justify-content: center; }
 .state .i.ok { background: var(--ok-bg); color: var(--ok); animation: pop .3s ease-out; }
 .state .i.warn { background: rgba(245,158,11,.1); color: var(--warn); }
@@ -86,10 +88,52 @@ input::placeholder { color: var(--faint); font-weight: 400; }
 .picks li svg { color: var(--ok); flex-shrink: 0; }
 .foot { text-align: center; color: var(--faint); font-size: 12px; }
 
+/* Page background — same night gradient + slow ocean waves as the Timesheet. A fixed
+   layer (not background-attachment: fixed) so it also stays put on iPhone, sized to
+   100lvh so no strip shows when the browser bars shrink while scrolling. */
+#bg-container {
+    position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh;
+    z-index: -1; pointer-events: none; overflow: hidden;
+    background-color: #020106;
+    background-image: linear-gradient(180deg, #000000 0%, #03020a 38%, #130830 70%, #381b9e 92%, #6d3df0 100%);
+}
+.wave-track { position: absolute; left: 0; bottom: -8%; width: 200%; will-change: transform; }
+.wave-1 { height: 58vh; min-height: 360px; filter: blur(48px); opacity: 0.72; animation: oceanDrift 24s linear infinite; }
+.wave-2 { height: 46vh; min-height: 290px; bottom: -10%; filter: blur(36px); opacity: 0.8; animation: oceanDriftReverse 18s linear infinite; }
+.wave-3 { height: 34vh; min-height: 220px; bottom: -12%; filter: blur(28px); opacity: 0.88; animation: oceanDrift 13s linear infinite; }
+.wave-swell { width: 100%; height: 100%; will-change: transform; }
+.wave-swell svg { width: 100%; height: 100%; display: block; }
+.swell-1 { animation: oceanSwell 9s ease-in-out infinite; }
+.swell-2 { animation: oceanSwell 7s ease-in-out infinite -3s; }
+.swell-3 { animation: oceanSwell 5.5s ease-in-out infinite -1.5s; }
+@keyframes oceanDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes oceanDriftReverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes oceanSwell { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(1.07); } }
+/* Touch devices: fade the bottom edge to near-black so iOS Safari tints its toolbar dark. */
+.bar-tint { display: none; }
+@media (hover: none) and (pointer: coarse) {
+    .bar-tint {
+        display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+        height: calc(env(safe-area-inset-bottom, 0px) + 90px);
+        background: linear-gradient(180deg, rgba(2, 1, 6, 0) 0%, rgba(2, 1, 6, 0.85) 55%, #020106 85%);
+    }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div id="bg-container" class="night-bg" aria-hidden="true">
+  <div class="wave-track wave-1"><div class="wave-swell swell-1">
+      <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#5c2ee0" d="M0 160 C180 60 540 60 720 160 C900 260 1260 260 1440 160 C1620 60 1980 60 2160 160 C2340 260 2700 260 2880 160 L2880 320 L0 320 Z"/></svg>
+  </div></div>
+  <div class="wave-track wave-2"><div class="wave-swell swell-2">
+      <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#9a6cff" d="M0 175 C180 75 540 75 720 175 C900 275 1260 275 1440 175 C1620 75 1980 75 2160 175 C2340 275 2700 275 2880 175 L2880 320 L0 320 Z"/></svg>
+  </div></div>
+  <div class="wave-track wave-3"><div class="wave-swell swell-3">
+      <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#ebe0ff" d="M0 190 C180 90 540 90 720 190 C900 290 1260 290 1440 190 C1620 90 1980 90 2160 190 C2340 290 2700 290 2880 190 L2880 320 L0 320 Z"/></svg>
+  </div></div>
+</div>
+<div class="bar-tint" aria-hidden="true"></div>
 <div class="offline" id="offline" role="status" aria-live="polite">
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>
   Offline. Keep this page open — it reconnects.
