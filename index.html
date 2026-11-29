@@ -567,7 +567,7 @@
     <div class="login-card">
         <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB" style="height: 60px; margin-bottom: 20px;">
         <h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700;">CAB Voting</h2>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px;">Enter the system password to manage voting. It's the same password as VIP Check In.</p>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px;">Enter the voting admin password to manage voting.</p>
         <div class="mb-4">
             <input type="password" id="login-password" class="modern-input" placeholder="System Password" style="text-align: center;">
             <p id="login-error" style="color: var(--danger-text); font-size: 0.8rem; margin-top: 10px; font-weight: 600; display: none;">Invalid Password</p>
@@ -835,7 +835,8 @@
                         <div style="color:var(--text-muted); font-size:13px;">Removes every ID. Forms that check the list won't accept anyone until you upload again.</div>
               
       </div>
-                    <button class="btn-ghost" style="color:var(--danger-text); border-color:var(--danger-border);" onclick="clearRoster()">Clear all IDs</button>
+                    
+<button class="btn-ghost" style="color:var(--danger-text); border-color:var(--danger-border);" onclick="clearRoster()">Clear all IDs</button>
                 </div>
             </div>
         </div>
@@ -1811,7 +1812,8 @@
         const candidates = src
             ? (src.candidates || []).map(c => ({ ...c })
 )
-            : document.getElementById('nfCandidates').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+            : document.getElem
+entById('nfCandidates').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
                 .map(n => ({ id: newCandidateId(), name: n.slice(0, 80), subtitle: '', image_url: '' }));
         const group = document.getElementById('nfGroup').value.trim();
         const method = document.getElementById('nfMethod').value;
