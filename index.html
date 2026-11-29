@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#131316" />
+    <meta name="theme-color" content="#020106" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,23 +18,23 @@
     <style>
         :root {
             /* Palette — flat charcoal dashboard */
-            --app-bg: #131316;
-            --card-bg: rgba(28, 28, 34, 0.68);
-            --solid-bg: #1c1c22;
-            --modal-bg: rgba(28, 28, 34, 0.62);
-            --modal-backdrop: linear-gradient(rgba(9, 9, 11, 0.4), rgba(9, 9, 11, 0.4)), #131316 url('https://i.imgur.com/APGH0Wv.png') center / cover no-repeat;
-            --sidebar-bg: rgba(22, 22, 26, 0.6);
-            --highlight-bg: rgba(255, 255, 255, 0.1);
-            --inset-bg: rgba(12, 12, 16, 0.45);
-            --accent-blue: #2563eb;
-            --accent-blue-hover: #1d4ed8;
-            --accent-purple: #8b5cf6;
+            --app-bg: #020106;
+            --card-bg: #16161c;
+            --solid-bg: #1a1a22;
+            --modal-bg: #16161c;
+            --modal-backdrop: rgba(2, 1, 6, 0.72);
+            --sidebar-bg: rgba(14, 14, 19, 0.92);
+            --highlight-bg: #292935;
+            --inset-bg: #1c1c24;
+            --accent-blue: #6c3bf5;
+            --accent-blue-hover: #7c4dff;
+            --accent-purple: #7c4dff;
             --accent-pink: #ec4899;
             --text-main: #ffffff;
             --text-muted: #9ca3af;
-            --text-dim: #71717a;
-            --line: rgba(39, 39, 42, 0.8);
-            --line-strong: #3f3f46;
+            --text-dim: #6b7280;
+            --line: #2a2a35;
+            --line-strong: #3f3f50;
 
             /* Semantic */
             --success-text: #4ade80;
@@ -56,7 +56,7 @@
             --input-bg: var(--inset-bg);
             --brand-primary: var(--accent-purple);
             --brand-primary-hover: var(--accent-blue);
-            --brand-primary-light: rgba(139, 92, 246, 0.12);
+            --brand-primary-light: rgba(124, 77, 255, 0.14);
             --gradient-accent: var(--accent-blue);
             --gradient-success: #16a34a;
             --gradient-danger: #dc2626;
@@ -81,16 +81,37 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
-        /* Page background photo. A fixed layer (not background-attachment: fixed) so it
-           also stays put on iPhone; the tint keeps text on top readable. */
+        /* Page background — same night gradient + slow ocean waves as the Timesheet. A fixed
+           layer (not background-attachment: fixed) so it also stays put on iPhone, sized to
+           100lvh so no strip shows when the browser bars shrink while scrolling. */
         #bg-container {
-            position: fixed; top: 0; left: 0; right: 0; z-index: -1; pointer-events: none;
-            /* Sized to the tallest the screen gets (browser bars hidden), so no strip
-               shows at the bottom when the bars shrink while scrolling on a phone */
-            height: 100vh; height: 100lvh;
-            background: #131316 url('https://i.imgur.com/APGH0Wv.png') center / cover no-repeat;
+            position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh;
+            z-index: -1; pointer-events: none; overflow: hidden;
+            background-color: #020106;
+            background-image: linear-gradient(180deg, #000000 0%, #03020a 38%, #130830 70%, #381b9e 92%, #6d3df0 100%);
         }
-        #bg-container::after { content: ''; position: absolute; inset: 0; background: rgba(19, 19, 22, 0.25); }
+        .wave-track { position: absolute; left: 0; bottom: -8%; width: 200%; will-change: transform; }
+        .wave-1 { height: 58vh; min-height: 360px; filter: blur(48px); opacity: 0.72; animation: oceanDrift 24s linear infinite; }
+        .wave-2 { height: 46vh; min-height: 290px; bottom: -10%; filter: blur(36px); opacity: 0.8; animation: oceanDriftReverse 18s linear infinite; }
+        .wave-3 { height: 34vh; min-height: 220px; bottom: -12%; filter: blur(28px); opacity: 0.88; animation: oceanDrift 13s linear infinite; }
+        .wave-swell { width: 100%; height: 100%; will-change: transform; }
+        .wave-swell svg { width: 100%; height: 100%; display: block; }
+        .swell-1 { animation: oceanSwell 9s ease-in-out infinite; }
+        .swell-2 { animation: oceanSwell 7s ease-in-out infinite -3s; }
+        .swell-3 { animation: oceanSwell 5.5s ease-in-out infinite -1.5s; }
+        @keyframes oceanDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+        @keyframes oceanDriftReverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+        @keyframes oceanSwell { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(1.07); } }
+        @media (prefers-reduced-motion: reduce) { .wave-track, .wave-swell { animation: none; } }
+        /* Touch devices: fade the bottom edge to near-black so iOS Safari tints its toolbar dark. */
+        .bar-tint { display: none; }
+        @media (hover: none) and (pointer: coarse) {
+            .bar-tint {
+                display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+                height: calc(env(safe-area-inset-bottom, 0px) + 90px);
+                background: linear-gradient(180deg, rgba(2, 1, 6, 0) 0%, rgba(2, 1, 6, 0.85) 55%, #020106 85%);
+            }
+        }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -211,7 +232,7 @@
         .card { background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
         .card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .card-title h2 { margin: 0; font-size: 17px; font-weight: 600; }
-        .card-link { background: none; border: none; color: var(--accent-blue); font: 500 13px var(--font-stack); cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0; }
+        .card-link { background: none; border: none; color: #b69cff; font: 500 13px var(--font-stack); cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0; }
         .card-link:hover { color: #60a5fa; }
 
         .overview-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
@@ -261,7 +282,7 @@
         .guest-name { font-weight: 600; font-size: 14px; }
         .group-sub { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
         .label-only { color: var(--text-dim); font-size: 12px; font-weight: 500; }
-        .group-tag { display: inline-block; font-size: 12px; font-weight: 500; color: #c4b5fd; background: rgba(139, 92, 246, 0.12); padding: 3px 9px; border-radius: 6px; }
+        .group-tag { display: inline-block; font-size: 12px; font-weight: 500; color: #c4b5fd; background: rgba(124, 77, 255, 0.12); padding: 3px 9px; border-radius: 6px; }
         .shirt-tag { color: #c4b5fd; font-weight: 600; }
 
         .status-badge { display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
@@ -352,7 +373,7 @@
         .fc-dates { display: none; gap: 12px; margin-top: 14px; }
         .fc-dates.on { display: grid; grid-template-columns: 1fr 1fr; }
         details.fc-more { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
-        details.fc-more summary { cursor: pointer; color: var(--accent-blue); font-weight: 500; font-size: 14px; list-style: none; }
+        details.fc-more summary { cursor: pointer; color: #b69cff; font-weight: 500; font-size: 14px; list-style: none; }
         details.fc-more summary::-webkit-details-marker { display: none; }
         details.fc-more[open] summary { margin-bottom: 16px; }
         .fc-checks { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 18px; }
@@ -363,7 +384,7 @@
         .lt-stat .k { font-size: 12px; color: var(--text-muted); font-weight: 500; }
         .lt-stat .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
         .lt-bar { height: 8px; border-radius: 9999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 14px; }
-        .lt-bar span { display: block; height: 100%; background: var(--accent-purple, #8b5cf6); border-radius: 9999px; transition: width 0.4s; }
+        .lt-bar span { display: block; height: 100%; background: var(--accent-purple, #7c4dff); border-radius: 9999px; transition: width 0.4s; }
         .lt-queue { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
         .setup-card-body { position: relative; }
         .danger-zone { padding: 24px; border: 1px solid var(--danger-border); border-radius: var(--radius-xl); background: rgba(248, 113, 113, 0.04); }
@@ -538,7 +559,18 @@
 </head>
 <body>
 
-<div id="bg-container"></div>
+<div id="bg-container" class="night-bg" aria-hidden="true">
+    <div class="wave-track wave-1"><div class="wave-swell swell-1">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#5c2ee0" d="M0 160 C180 60 540 60 720 160 C900 260 1260 260 1440 160 C1620 60 1980 60 2160 160 C2340 260 2700 260 2880 160 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+    <div class="wave-track wave-2"><div class="wave-swell swell-2">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#9a6cff" d="M0 175 C180 75 540 75 720 175 C900 275 1260 275 1440 175 C1620 75 1980 75 2160 175 C2340 275 2700 275 2880 175 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+    <div class="wave-track wave-3"><div class="wave-swell swell-3">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#ebe0ff" d="M0 190 C180 90 540 90 720 190 C900 290 1260 290 1440 190 C1620 90 1980 90 2160 190 C2340 290 2700 290 2880 190 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+</div>
+<div class="bar-tint" aria-hidden="true"></div>
 <div id="loader"><div class="spinner"></div><span>SYNCING</span></div>
 <div id="toast">Notification</div>
 
@@ -1149,7 +1181,7 @@
 
     // Forms that share a results group count together ("GGT Arena" + "GGT Online" + "GGT VIP")
     const METHOD_LABELS = { roster: 'Student ID list', any: 'Any ID', email: 'Email', guest_list: 'VIP guest list', open: 'One per phone', sms: 'Text message (Poll Everywhere)' };
-    const FORM_COLORS = ['#2563eb', '#8b5cf6', '#ec4899', '#22c55e', '#f59e0b', '#06b6d4', '#ef4444', '#a3e635'];
+    const FORM_COLORS = ['#7c4dff', '#60a5fa', '#ec4899', '#22c55e', '#f59e0b', '#06b6d4', '#ef4444', '#a3e635'];
     let resultsCombined = true;
     function groupKey(g) { return String(g || '').trim().toLowerCase() || null; }
     function groupForms(f) {
